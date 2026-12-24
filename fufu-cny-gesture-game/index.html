@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>福福手勢迎新春 — 新年互動課室遊戲</title>
+  <!-- 圓潤易讀的繁體中文字體（載入失敗會自動改用電腦內建字體） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="scene-lantern">
+  <!-- 全畫面遊戲主容器 -->
+  <div id="app" class="app-root">
+    <!-- 背景場景裝飾層（燈籠街 / 揮春牆 / 煙花夜空） -->
+    <div class="scene-backdrop" aria-hidden="true">
+      <div class="bg-layer bg-lantern">
+        <div class="sky-glow"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="lantern-row">
+          <div class="lantern l1"><span class="l-char">春</span></div>
+          <div class="lantern l2"><span class="l-char">福</span></div>
+          <div class="lantern l3"><span class="l-char">吉</span></div>
+          <div class="lantern l4"><span class="l-char">喜</span></div>
+          <div class="lantern l5"><span class="l-char">樂</span></div>
+          <div class="lantern l6"><span class="l-char">安</span></div>
+        </div>
+        <div class="roof-silhouette"></div>
+      </div>
+
+      <div class="bg-layer bg-faichun">
+        <div class="wall-pattern"></div>
+        <div class="plum-branch plum-left"></div>
+        <div class="plum-branch plum-right"></div>
+        <div class="faichun-display">
+          <div class="fc-vertical fc-v1">學業進步</div>
+          <div class="fc-diamond fc-d1"><span>福</span></div>
+          <div class="fc-vertical fc-v2">身體健康</div>
+          <div class="fc-diamond fc-d2"><span>春</span></div>
+          <div class="fc-vertical fc-v3">笑口常開</div>
+          <div class="fc-vertical fc-v4">大吉大利</div>
+        </div>
+      </div>
+
+      <div class="bg-layer bg-night">
+        <div class="night-moon"></div>
+        <div class="star-field"></div>
+        <div class="cloud night-cloud nc-1"></div>
+        <div class="cloud night-cloud nc-2"></div>
+        <div class="harbor-silhouette">
+          <span class="mini-lantern ml1"></span>
+          <span class="mini-lantern ml2"></span>
+          <span class="mini-lantern ml3"></span>
+          <span class="mini-lantern ml4"></span>
+          <span class="mini-lantern ml5"></span>
+          <span class="mini-lantern ml6"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 煙花粒子畫布（控制粒子數量避免卡頓） -->
+    <canvas id="fireworksCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- 頂部老師與計分狀態列 -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <div class="scene-switcher" aria-label="場景切換">
+          <button id="prevSceneBtn" class="icon-btn small-nav" type="button" title="上一個場景（左箭嘴）" aria-label="上一個場景">◀</button>
+          <div id="sceneBadge" class="scene-badge">
+            <span id="sceneEmoji">🏮</span>
+            <span id="sceneName">燈籠街</span>
+          </div>
+          <button id="nextSceneBtn" class="icon-btn small-nav" type="button" title="下一個場景（右箭嘴）" aria-label="下一個場景">▶</button>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="timerBox" class="timer-box" aria-live="polite">
+          <span class="timer-label">剩餘時間</span>
+          <span id="timerText" class="timer-value">03:00</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <!-- 右上角集福袋 -->
+        <div id="fuBagTarget" class="goal-pill fu-pill" aria-label="福字收集進度">
+          <span class="bag-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="42" height="42">
+              <path d="M22 18 L42 18 L46 10 L36 14 L32 8 L28 14 L18 10 Z" fill="#C81D25" stroke="#FFD166" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="20" y="17" width="24" height="6" rx="3" fill="#FFD166"/>
+              <path d="M20 22 C8 30 6 48 16 56 C24 61 40 61 48 56 C58 48 56 30 44 22 Z" fill="#D9232A" stroke="#FFD166" stroke-width="3"/>
+              <circle cx="32" cy="40" r="11" fill="#FFD166"/>
+              <text x="32" y="45.5" text-anchor="middle" font-size="14" font-weight="900" fill="#9E0B0F">福</text>
+            </svg>
+          </span>
+          <div class="goal-text">
+            <span class="goal-name">集福袋</span>
+            <span class="goal-count"><strong id="fuCount">0</strong> / <span id="fuTargetText">10</span></span>
+          </div>
+        </div>
+
+        <!-- 紅包進度 -->
+        <div id="hongbaoTarget" class="goal-pill hb-pill" aria-label="紅包收集進度">
+          <span class="hb-icon" aria-hidden="true">🧧</span>
+          <div class="goal-text">
+            <span class="goal-name">紅包</span>
+            <span class="goal-count"><strong id="hongbaoCount">0</strong> / <span id="hbTargetText">5</span></span>
+          </div>
+        </div>
+
+        <!-- 老師快捷控制鈕 -->
+        <div class="teacher-controls">
+          <button id="pauseBtn" class="ctrl-btn" type="button" title="暫停或繼續（P）">⏸ 暫停</button>
+          <button id="resetBtn" class="ctrl-btn" type="button" title="重設遊戲（R）">🔄 重設</button>
+          <button id="muteBtn" class="ctrl-btn" type="button" title="開啟或關閉全部聲音（M）">🔊 音效</button>
+          <button id="voiceBtn" class="ctrl-btn" type="button" title="開啟或關閉粵語語音朗讀">🗣️ 語音</button>
+          <select id="bgmSelect" class="ctrl-select" aria-label="選擇賀年背景音樂" title="選擇賀年背景音樂（B 鍵切換）">
+            <option value="joyful">🎵 歡樂迎春</option>
+            <option value="guzheng">🎶 溫柔古箏</option>
+            <option value="drum">🥁 熱鬧鑼鼓</option>
+            <option value="off">🔕 關音樂</option>
+          </select>
+          <button id="motionBtn" class="ctrl-btn" type="button" title="減少動畫讓電腦更流暢">✨ 動畫</button>
+          <button id="quickPhotoBtn" class="ctrl-btn" type="button" title="一按啟動 3-2-1 全班大合照（G）">📸 合照</button>
+          <button id="fullscreenBtn" class="ctrl-btn" type="button" title="切換全螢幕投影模式">⛶ 全螢幕</button>
+          <button id="toggleCamBtn" class="ctrl-btn" type="button" title="隱藏或顯示右下角鏡頭預覽">📷 預覽</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主內容區：左邊永久手勢欄 + 中央遊戲舞台 -->
+    <main class="main-layout">
+      <!-- 左側長期顯示手勢說明（同時可當滑鼠/觸控後備按鈕） -->
+      <aside class="gesture-sidebar" aria-label="手勢操作說明">
+        <div class="sidebar-title">
+          <span>👋 手勢指令</span>
+          <small id="sidebarModeHint">舉手或點擊</small>
+        </div>
+
+        <button class="gesture-card" data-gesture="open_palm" type="button">
+          <span class="hold-bar"></span>
+          <span class="g-emoji" aria-hidden="true">🖐️</span>
+          <span class="g-info">
+            <strong>張開手掌</strong>
+            <small>場景魔法・煙花花雨</small>
+          </span>
+          <span class="g-key">空白</span>
+          <span class="cooldown-bar"></span>
+        </button>
+
+        <button class="gesture-card" data-gesture="fist" type="button">
+          <span class="hold-bar"></span>
+          <span class="g-emoji" aria-hidden="true">✊</span>
+          <span class="g-info">
+            <strong>握拳</strong>
+            <small>捉「福」字＋連擊</small>
+          </span>
+          <span class="g-key">F</span>
+          <span class="cooldown-bar"></span>
+        </button>
+
+        <button class="gesture-card" data-gesture="swipe" type="button">
+          <span class="hold-bar"></span>
+          <span class="g-emoji" aria-hidden="true">👈👉</span>
+          <span class="g-info">
+            <strong>手指左右滑</strong>
+            <small>轉場景兼放彩蛋</small>
+          </span>
+          <span class="g-key">← →</span>
+          <span class="cooldown-bar"></span>
+        </button>
+
+        <button class="gesture-card" data-gesture="peace" type="button">
+          <span class="hold-bar"></span>
+          <span class="g-emoji" aria-hidden="true">✌️</span>
+          <span class="g-info">
+            <strong>剪刀手</strong>
+            <small>拆紅包・抽小任務</small>
+          </span>
+          <span class="g-key">E</span>
+          <span class="cooldown-bar"></span>
+        </button>
+
+        <button class="gesture-card" data-gesture="both_open" type="button">
+          <span class="hold-bar"></span>
+          <span class="g-emoji" aria-hidden="true">🙌</span>
+          <span class="g-info">
+            <strong>雙手張開</strong>
+            <small>321 大合照下載</small>
+          </span>
+          <span class="g-key">G</span>
+          <span class="cooldown-bar"></span>
+        </button>
+
+        <button class="gesture-card" data-gesture="thumbs_up" type="button">
+          <span class="hold-bar"></span>
+          <span class="g-emoji" aria-hidden="true">👍</span>
+          <span class="g-info">
+            <strong>豎起大拇指</strong>
+            <small>咚咚鏘・全班口號</small>
+          </span>
+          <span class="g-key">T</span>
+          <span class="cooldown-bar"></span>
+        </button>
+      </aside>
+
+      <!-- 中央互動遊戲舞台 -->
+      <section id="stage" class="game-stage" aria-label="遊戲舞台">
+        <!-- 即時大字幕回饋（例如：新年快樂、恭喜發財） -->
+        <div id="bannerPopup" class="banner-popup" aria-live="assertive"></div>
+
+        <!-- 飄落金色「福」字容器（可握拳或直接點擊捉住） -->
+        <div id="fuLayer" class="fu-layer" aria-label="飄落福字"></div>
+
+        <!-- 飄落紅包容器（可直接點擊或捏合手勢捉住） -->
+        <div id="hongbaoLayer" class="hongbao-layer" aria-label="飄落紅包"></div>
+
+        <!-- 飛行動畫層（例如：金福飛入集福袋） -->
+        <div id="flyLayer" class="fly-layer" aria-hidden="true"></div>
+
+        <!-- 中國舞獅（南獅／醒獅）跳過畫面彩蛋（豎起大拇指「咚咚鏘」時出現） -->
+        <div id="lionParade" class="lion-parade" aria-hidden="true" hidden>
+          <svg class="chinese-lion-svg" viewBox="0 0 180 120" width="142" height="94" xmlns="http://www.w3.org/2000/svg">
+            <!-- 獅身紅金披風與尾擺 -->
+            <path d="M18 68 C32 42 74 44 98 62 L92 98 C66 106 34 100 18 88 Z" fill="#C81D25" stroke="#FFD166" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M26 78 Q44 68 62 80 Q76 70 88 79" fill="none" stroke="#FFD166" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- 尾巴金色毛球 -->
+            <circle cx="14" cy="70" r="10" fill="#FFF5D6" stroke="#FFD166" stroke-width="3"/>
+            <!-- 舞獅小腳 -->
+            <rect x="34" y="92" width="18" height="20" rx="8" fill="#FFD166" stroke="#7A3E1D" stroke-width="3"/>
+            <rect x="66" y="92" width="18" height="20" rx="8" fill="#FFD166" stroke="#7A3E1D" stroke-width="3"/>
+            <rect x="108" y="92" width="18" height="20" rx="8" fill="#FFD166" stroke="#7A3E1D" stroke-width="3"/>
+            <!-- 蓬鬆金白獅頸毛 -->
+            <path d="M84 44 C70 50 68 78 86 92 C102 104 148 104 162 88 C176 70 166 42 146 36 Z" fill="#FFF9EA" stroke="#E09F00" stroke-width="4" stroke-linejoin="round"/>
+            <!-- 經典南獅大頭 -->
+            <ellipse cx="122" cy="60" rx="40" ry="34" fill="#D9232A" stroke="#FFD166" stroke-width="4.5"/>
+            <!-- 獨角 -->
+            <path d="M126 30 L138 6 L146 28 Z" fill="#FFD166" stroke="#9E0B0F" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 額頭護額明鏡 -->
+            <circle cx="136" cy="37" r="9" fill="#FFF9DB" stroke="#FFD166" stroke-width="3"/>
+            <circle cx="136" cy="37" r="4" fill="#72EFDD"/>
+            <!-- 醒獅蓬鬆耳朵 -->
+            <ellipse cx="96" cy="34" rx="11" ry="15" transform="rotate(-22 96 34)" fill="#FFD166" stroke="#9E0B0F" stroke-width="3"/>
+            <ellipse cx="96" cy="35" rx="6" ry="9" transform="rotate(-22 96 35)" fill="#FF9EB5"/>
+            <!-- 威武又可愛的白金眉毛 -->
+            <path d="M98 46 Q112 36 124 44" fill="none" stroke="#FFFDF5" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M134 45 Q146 37 156 47" fill="none" stroke="#FFFDF5" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- 閃亮圓眼 -->
+            <circle cx="114" cy="57" r="10.5" fill="#FFFFFF" stroke="#5A1014" stroke-width="3"/>
+            <circle cx="117" cy="57" r="5.5" fill="#2B160B"/>
+            <circle cx="119" cy="54.5" r="2.2" fill="#FFFFFF"/>
+            <circle cx="145" cy="57" r="9.5" fill="#FFFFFF" stroke="#5A1014" stroke-width="3"/>
+            <circle cx="147.5" cy="57" r="5" fill="#2B160B"/>
+            <circle cx="149.5" cy="54.5" r="2" fill="#FFFFFF"/>
+            <!-- 紅金鼻子與大笑嘴巴 -->
+            <ellipse cx="133" cy="68" rx="8.5" ry="5.5" fill="#FFD166" stroke="#9E0B0F" stroke-width="2.5"/>
+            <path d="M100 76 Q132 96 160 76 Q152 94 130 94 Q108 94 100 76 Z" fill="#9E0B0F" stroke="#FFD166" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 可愛白牙齒 -->
+            <rect x="114" y="80" width="9" height="6" rx="2" fill="#FFFFFF"/>
+            <rect x="125" y="81" width="9" height="6" rx="2" fill="#FFFFFF"/>
+            <rect x="136" y="81" width="9" height="6" rx="2" fill="#FFFFFF"/>
+            <!-- 下巴金毛球 -->
+            <circle cx="152" cy="92" r="7.5" fill="#FFD166" stroke="#9E0B0F" stroke-width="2.5"/>
+            <circle cx="132" cy="97" r="8" fill="#FFFDF5" stroke="#E09F00" stroke-width="2.5"/>
+          </svg>
+          <span id="lionGreet" class="lion-greet">恭喜發財！</span>
+          <span class="lion-drum">🥁 咚！咚！鏘！</span>
+        </div>
+
+        <!-- 主持人：可愛小羊「福福」（SVG 可動肢體） -->
+        <div id="fufuWrap" class="fufu-wrap idle" role="img" aria-label="小羊主持人福福">
+          <div id="fufuBubble" class="fufu-bubble">大家好！我是福福！</div>
+          <svg id="fufuSvg" class="fufu-svg" viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- 地面陰影 -->
+            <ellipse cx="140" cy="276" rx="76" ry="15" fill="rgba(75, 10, 10, 0.25)"/>
+
+            <!-- 腳 -->
+            <g class="fufu-feet">
+              <rect x="104" y="238" width="24" height="32" rx="10" fill="#FFE6C9" stroke="#7A3E1D" stroke-width="4"/>
+              <path d="M104 260 Q116 274 128 260 Z" fill="#C81D25" stroke="#7A3E1D" stroke-width="3"/>
+              <rect x="152" y="238" width="24" height="32" rx="10" fill="#FFE6C9" stroke="#7A3E1D" stroke-width="4"/>
+              <path d="M152 260 Q164 274 176 260 Z" fill="#C81D25" stroke="#7A3E1D" stroke-width="3"/>
+            </g>
+
+            <!-- 左手（揮手／跳舞） -->
+            <g id="fufuArmLeft" class="fufu-arm-left">
+              <path d="M92 174 C60 165 44 190 48 208 C52 222 72 222 86 206" fill="#C81D25" stroke="#7A3E1D" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="52" cy="202" r="14" fill="#FFF8EE" stroke="#7A3E1D" stroke-width="4"/>
+              <circle cx="46" cy="206" r="4" fill="#FFD1DC"/>
+            </g>
+
+            <!-- 右手（揮手／跳舞） -->
+            <g id="fufuArmRight" class="fufu-arm-right">
+              <path d="M188 174 C220 165 236 190 232 208 C228 222 208 222 194 206" fill="#C81D25" stroke="#7A3E1D" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="228" cy="202" r="14" fill="#FFF8EE" stroke="#7A3E1D" stroke-width="4"/>
+              <circle cx="234" cy="206" r="4" fill="#FFD1DC"/>
+            </g>
+
+            <!-- 身體（喜慶紅色唐裝） -->
+            <g class="fufu-body">
+              <path d="M84 166 C80 218 86 248 140 248 C194 248 200 218 196 166 Z" fill="#D9232A" stroke="#7A3E1D" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- 金色衣邊與領子 -->
+              <path d="M92 238 Q140 250 188 238" fill="none" stroke="#FFD166" stroke-width="9" stroke-linecap="round"/>
+              <path d="M106 166 L140 186 L174 166" fill="none" stroke="#FFD166" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 金色盤扣 -->
+              <line x1="140" y1="186" x2="140" y2="240" stroke="#FFD166" stroke-width="4" stroke-dasharray="6 8"/>
+              <!-- 中央金色福字牌 -->
+              <circle cx="140" cy="208" r="21" fill="#FFD166" stroke="#9E0B0F" stroke-width="3"/>
+              <text x="140" y="216" text-anchor="middle" font-size="22" font-weight="900" fill="#9E0B0F">福</text>
+            </g>
+
+            <!-- 頭部與耳朵 -->
+            <g class="fufu-head">
+              <!-- 小羊耳朵 -->
+              <ellipse cx="70" cy="108" rx="22" ry="12" transform="rotate(-22 70 108)" fill="#FFF8EE" stroke="#7A3E1D" stroke-width="4"/>
+              <ellipse cx="70" cy="109" rx="13" ry="6.5" transform="rotate(-22 70 109)" fill="#FFB3C6"/>
+              <ellipse cx="210" cy="108" rx="22" ry="12" transform="rotate(22 210 108)" fill="#FFF8EE" stroke="#7A3E1D" stroke-width="4"/>
+              <ellipse cx="210" cy="109" rx="13" ry="6.5" transform="rotate(22 210 109)" fill="#FFB3C6"/>
+
+              <!-- 小金角 -->
+              <path d="M98 70 C88 46 68 48 72 68 C74 75 84 78 90 74" fill="#FFD166" stroke="#7A3E1D" stroke-width="4" stroke-linecap="round"/>
+              <path d="M182 70 C192 46 212 48 208 68 C206 75 196 78 190 74" fill="#FFD166" stroke="#7A3E1D" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- 臉部輪廓 -->
+              <ellipse cx="140" cy="118" rx="60" ry="52" fill="#FFF1DC" stroke="#7A3E1D" stroke-width="4.5"/>
+
+              <!-- 蓬鬆羊毛瀏海 -->
+              <path d="M80 98 C76 74 96 58 112 64 C122 48 158 48 168 64 C184 58 204 74 200 98 C192 92 184 96 176 90 C166 98 152 94 140 88 C128 94 114 98 104 90 C96 96 88 92 80 98 Z" fill="#FFFDF8" stroke="#7A3E1D" stroke-width="4" stroke-linejoin="round"/>
+
+              <!-- 新年瓜皮小紅帽 -->
+              <path d="M104 60 C108 32 172 32 176 60 Z" fill="#D9232A" stroke="#7A3E1D" stroke-width="4"/>
+              <rect x="100" y="54" width="80" height="11" rx="5.5" fill="#FFD166" stroke="#7A3E1D" stroke-width="3.5"/>
+              <circle cx="140" cy="31" r="9" fill="#FFD166" stroke="#7A3E1D" stroke-width="3.5"/>
+
+              <!-- 粉紅腮紅 -->
+              <ellipse cx="101" cy="132" rx="12" ry="7.5" fill="#FF9EB5" opacity="0.72"/>
+              <ellipse cx="179" cy="132" rx="12" ry="7.5" fill="#FF9EB5" opacity="0.72"/>
+
+              <!-- 眼睛（含眨眼動畫） -->
+              <g class="fufu-eyes">
+                <g class="eye-open">
+                  <ellipse cx="116" cy="116" rx="8.5" ry="10.5" fill="#3B2314"/>
+                  <circle cx="119" cy="112" r="3.4" fill="#FFFFFF"/>
+                  <circle cx="113" cy="120" r="1.6" fill="#FFFFFF"/>
+                  <ellipse cx="164" cy="116" rx="8.5" ry="10.5" fill="#3B2314"/>
+                  <circle cx="167" cy="112" r="3.4" fill="#FFFFFF"/>
+                  <circle cx="161" cy="120" r="1.6" fill="#FFFFFF"/>
+                </g>
+              </g>
+
+              <!-- 可愛鼻子和嘴巴 -->
+              <ellipse cx="140" cy="130" rx="6" ry="4.2" fill="#FF8FAB"/>
+              <path class="fufu-smile" d="M126 138 Q140 154 154 138" fill="none" stroke="#7A3E1D" stroke-width="4" stroke-linecap="round"/>
+              <path class="fufu-open-mouth" d="M125 138 Q140 160 155 138 Z" fill="#FF758F" stroke="#7A3E1D" stroke-width="3.5" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 祝福＋課室破冰小任務卡片彈窗（打開紅包時出現） -->
+        <div id="blessingCard" class="blessing-card" aria-live="polite" hidden>
+          <div class="blessing-inner">
+            <div class="blessing-badge">🧧 拆開驚喜紅包</div>
+            <div id="blessingText" class="blessing-text">祝你學業進步，日日開心！</div>
+            <div id="blessingTask" class="blessing-task">
+              🎯 <strong>小任務：</strong>拍拍手掌讚一讚自己！
+            </div>
+            <button id="closeBlessingBtn" class="mini-close-btn" type="button">完成！收下祝福 ✨</button>
+          </div>
+        </div>
+
+        <!-- 大合照時刻全屏特效與拍照下載層 -->
+        <div id="photoOverlay" class="photo-overlay" hidden>
+          <div id="shutterFlash" class="shutter-flash" aria-hidden="true"></div>
+          <div class="photo-frame">
+            <div class="photo-top-row">
+              <div class="giant-fu-mini" aria-hidden="true">福</div>
+              <div id="photoCaption" class="photo-caption">📸 全班大合照時刻！準備好笑一個～</div>
+            </div>
+
+            <!-- 倒數與相片預覽區 -->
+            <div class="photo-preview-box">
+              <video id="photoLiveMirror" autoplay playsinline muted hidden></video>
+              <div id="photoNoCamStage" class="photo-nocam-stage">
+                <span class="nocam-emoji" aria-hidden="true">🐑🏮✨</span>
+                <strong>福福手勢迎新春紀念合照</strong>
+                <small>未開鏡頭都會幫你整一張喜慶紀念卡！</small>
+              </div>
+              <img id="capturedPhotoImg" alt="全班新年大合照預覽" hidden />
+              <div id="photoCountdown" class="photo-countdown" hidden>3</div>
+            </div>
+
+            <p id="photoPrivacyTip" class="photo-privacy-tip">
+              🔒 相片只在本機瀏覽器生成，按「下載相片」才會儲存在你的電腦
+            </p>
+
+            <div class="photo-actions">
+              <button id="downloadPhotoBtn" class="gold-btn small-btn" type="button" hidden>💾 下載相片</button>
+              <button id="retakePhotoBtn" class="cream-btn small-btn" type="button">📸 再影一張（換新相框）</button>
+              <button id="closePhotoBtn" class="cream-btn small-btn" type="button">▶ 繼續玩</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部滑鼠/鍵盤操作小提示 -->
+        <div id="fallbackBar" class="fallback-bar" aria-live="polite">
+          <span>💡 快捷鍵：<strong>空白</strong>魔法・<strong>F</strong>捉福字・<strong>E</strong>拆紅包・<strong>T</strong>大拇指口號・<strong>←→</strong>換場景・<strong>G</strong>大合照・<strong>B</strong>音樂・<strong>R</strong>重設</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右下角小型鏡頭預覽視窗（一按可隱藏） -->
+    <aside id="camWidget" class="cam-widget" aria-label="本機鏡頭預覽">
+      <div class="cam-header">
+        <span id="camStatusDot" class="status-dot off"></span>
+        <span id="camStatusText" class="cam-status-text">未開啟鏡頭</span>
+        <button id="hideCamBtn" class="cam-hide-btn" type="button" title="隱藏鏡頭預覽">隱藏</button>
+      </div>
+      <div class="cam-viewport">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="handCanvas"></canvas>
+        <div id="camPlaceholder" class="cam-placeholder">
+          <span>📷</span>
+          <small>滑鼠／鍵盤模式</small>
+        </div>
+        <div id="detectedBadge" class="detected-badge">等待手勢…</div>
+      </div>
+      <div class="cam-privacy">🔒 只在本機即時分析・不錄影・不上傳</div>
+    </aside>
+
+    <!-- 隱藏鏡頭預覽後顯示的恢復按鈕 -->
+    <button id="showCamBtn" class="show-cam-btn" type="button" hidden>📷 顯示鏡頭預覽</button>
+
+    <!-- 開始畫面 -->
+    <div id="startOverlay" class="overlay-screen">
+      <div class="start-card">
+        <div class="start-deco" aria-hidden="true">🏮 🧧 ✨ 福 ✨ 🧧 🏮</div>
+        <div class="school-pill">保良局世德小學・中華文藝日</div>
+        <h1 class="game-title">福福手勢迎新春</h1>
+        <p id="startGoalText" class="game-subtitle">全班齊心玩手勢・3 分鐘內收集 <strong>10 個「福」字</strong> 和 <strong>5 個紅包</strong>！</p>
+
+        <!-- 三級難度／年級模式選擇 -->
+        <div class="difficulty-row" role="group" aria-label="選擇難度模式">
+          <button type="button" class="diff-btn" data-diff="easy">
+            <strong>🌱 初小輕鬆版</strong>
+            <small>P1–P2・6福 3紅包・慢飄</small>
+          </button>
+          <button type="button" class="diff-btn active" data-diff="normal">
+            <strong>⭐ 標準版</strong>
+            <small>P3–P4・10福 5紅包・適中</small>
+          </button>
+          <button type="button" class="diff-btn" data-diff="challenge">
+            <strong>🔥 高小挑戰版</strong>
+            <small>P5–P6・14福 7紅包・輕快</small>
+          </button>
+        </div>
+
+        <!-- 開始畫面精簡手勢教學（極簡防誤觸版） -->
+        <div class="start-guides">
+          <div class="sg-item"><span>🖐️</span><b>張開手掌</b><small>場景魔法</small></div>
+          <div class="sg-item"><span>✊</span><b>握拳</b><small>捉福字連擊</small></div>
+          <div class="sg-item"><span>👈👉</span><b>左右滑動</b><small>轉場景彩蛋</small></div>
+          <div class="sg-item"><span>✌️</span><b>剪刀手</b><small>拆紅包任務</small></div>
+          <div class="sg-item"><span>🙌</span><b>雙手張開</b><small>321 大合照</small></div>
+          <div class="sg-item"><span>👍</span><b>豎起大拇指</b><small>咚咚鏘口號</small></div>
+        </div>
+
+        <div class="privacy-notice">
+          🔒 <strong>私隱提示：</strong>開啟鏡頭後，請在瀏覽器右上或左上方按「允許」。畫面只在本機即時辨識手勢，<strong>不會錄影、不會上傳、不會保存任何學生資料</strong>。如沒有鏡頭，仍可用滑鼠／觸控／鍵盤照常玩！
+        </div>
+
+        <div class="start-actions">
+          <button id="startWithCamBtn" class="gold-btn big-btn" type="button">📷 開啟鏡頭並開始</button>
+          <button id="startNoCamBtn" class="cream-btn big-btn" type="button">🖱️ 直接開始（滑鼠／鍵盤）</button>
+        </div>
+
+        <p id="startErrorMsg" class="start-status-msg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- 暫停畫面 -->
+    <div id="pauseOverlay" class="overlay-screen" hidden>
+      <div class="modal-card">
+        <h2>⏸ 遊戲暫停中</h2>
+        <p>休息一下，準備好就繼續挑戰！</p>
+        <div class="modal-actions">
+          <button id="resumeBtn" class="gold-btn big-btn" type="button">▶ 繼續遊戲</button>
+          <button id="pauseResetBtn" class="cream-btn big-btn" type="button">🔄 重新開始</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 完成／時間到結算畫面 -->
+    <div id="endOverlay" class="overlay-screen" hidden>
+      <div class="modal-card end-card">
+        <div class="school-pill">保良局世德小學・中華文藝日</div>
+        <div class="end-giant-fu" aria-hidden="true">福</div>
+        <h2 id="endTitle">恭喜全班完成挑戰！</h2>
+        <p id="endSubtitle" class="end-subtitle">大家合作無間，福氣滿滿迎新年！</p>
+
+        <div class="score-summary">
+          <div class="sum-box">
+            <span class="sum-label">收集福字</span>
+            <strong id="finalFuCount">0 / 10</strong>
+          </div>
+          <div class="sum-box">
+            <span class="sum-label">打開紅包</span>
+            <strong id="finalHbCount">0 / 5</strong>
+          </div>
+          <div class="sum-box">
+            <span class="sum-label">剩餘時間</span>
+            <strong id="finalTimeLeft">00:00</strong>
+          </div>
+        </div>
+
+        <div id="finalBlessing" class="final-blessing">
+          祝全班同學新一年聰明伶俐、身體健康、學業進步、笑口常開！
+        </div>
+
+        <div class="modal-actions">
+          <button id="playAgainBtn" class="gold-btn big-btn" type="button">🔄 下一班即刻再玩！</button>
+          <button id="endPhotoBtn" class="cream-btn big-btn" type="button">📸 再來一次大合照</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲主程式（支援直接開啟使用滑鼠/鍵盤，並在本機伺服器或 https 下動態載入 MediaPipe 手勢辨識） -->
+  <script src="game.js"></script>
+</body>
+</html>
