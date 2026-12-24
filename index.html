@@ -1,58 +1,57 @@
-<!DOCTYPE html>
-<html lang="zh-HK">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>福福手勢迎新春 — 新年互動課室遊戲</title>
-  <!-- 圓潤易讀的繁體中文字體（載入失敗會自動改用電腦內建字體） -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body class="scene-lantern">
-  <!-- 全畫面遊戲主容器 -->
-  <div id="app" class="app-root">
-    <!-- 背景場景裝飾層（燈籠街 / 揮春牆 / 煙花夜空） -->
-    <div class="scene-backdrop" aria-hidden="true">
-      <div class="bg-layer bg-lantern">
-        <div class="sky-glow"></div>
-        <div class="cloud cloud-1"></div>
-        <div class="cloud cloud-2"></div>
-        <div class="cloud cloud-3"></div>
-        <div class="lantern-row">
-          <div class="lantern l1"><span class="l-char">春</span></div>
-          <div class="lantern l2"><span class="l-char">福</span></div>
-          <div class="lantern l3"><span class="l-char">吉</span></div>
-          <div class="lantern l4"><span class="l-char">喜</span></div>
-          <div class="lantern l5"><span class="l-char">樂</span></div>
-          <div class="lantern l6"><span class="l-char">安</span></div>
         </div>
-        <div class="roof-silhouette"></div>
-      </div>
 
-      <div class="bg-layer bg-faichun">
-        <div class="wall-pattern"></div>
-        <div class="plum-branch plum-left"></div>
-        <div class="plum-branch plum-right"></div>
-        <div class="faichun-display">
-          <div class="fc-vertical fc-v1">學業進步</div>
-          <div class="fc-diamond fc-d1"><span>福</span></div>
-          <div class="fc-vertical fc-v2">身體健康</div>
-          <div class="fc-diamond fc-d2"><span>春</span></div>
-          <div class="fc-vertical fc-v3">笑口常開</div>
-          <div class="fc-vertical fc-v4">大吉大利</div>
+        <p id="startErrorMsg" class="start-status-msg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- 暫停畫面 -->
+    <div id="pauseOverlay" class="overlay-screen" hidden>
+      <div class="modal-card">
+        <h2>⏸ 遊戲暫停中</h2>
+        <p>休息一下，準備好就繼續挑戰！</p>
+        <div class="modal-actions">
+          <button id="resumeBtn" class="gold-btn big-btn" type="button">▶ 繼續遊戲</button>
+          <button id="pauseResetBtn" class="cream-btn big-btn" type="button">🔄 重新開始</button>
         </div>
       </div>
+    </div>
 
-      <div class="bg-layer bg-night">
-        <div class="night-moon"></div>
-        <div class="star-field"></div>
-        <div class="cloud night-cloud nc-1"></div>
-        <div class="cloud night-cloud nc-2"></div>
-        <div class="harbor-silhouette">
-          <span class="mini-lantern ml1"></span>
-          <span class="mini-lantern ml2"></span>
+    <!-- 完成／時間到結算畫面 -->
+    <div id="endOverlay" class="overlay-screen" hidden>
+      <div class="modal-card end-card">
+        <div class="school-pill">保良局世德小學・中華文藝日</div>
+        <div class="end-giant-fu" aria-hidden="true">福</div>
+        <h2 id="endTitle">恭喜全班完成挑戰！</h2>
+        <p id="endSubtitle" class="end-subtitle">大家合作無間，福氣滿滿迎新年！</p>
+
+        <div class="score-summary">
+          <div class="sum-box">
+            <span class="sum-label">收集福字</span>
+            <strong id="finalFuCount">0 / 10</strong>
+          </div>
+          <div class="sum-box">
+            <span class="sum-label">打開紅包</span>
+            <strong id="finalHbCount">0 / 5</strong>
+          </div>
+          <div class="sum-box">
+            <span class="sum-label">剩餘時間</span>
+            <strong id="finalTimeLeft">00:00</strong>
+          </div>
+        </div>
+
+        <div id="finalBlessing" class="final-blessing">
+          祝全班同學新一年聰明伶俐、身體健康、學業進步、笑口常開！
+        </div>
+
+        <div class="modal-actions">
+          <button id="playAgainBtn" class="gold-btn big-btn" type="button">🔄 下一班即刻再玩！</button>
+          <button id="endPhotoBtn" class="cream-btn big-btn" type="button">📸 再來一次大合照</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲主程式（支援直接開啟使用滑鼠/鍵盤，並在本機伺服器或 https 下動態載入 MediaPipe 手勢辨識） -->
+  <script src="game.js"></script>
+</body>
+</html>
